@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.Name }}{% endblock %}
+
+{% block content %}
+<a class="crumb" href="{{ url_for('resources', kind=directory_kind, **directory_filters) }}">← Resource directory</a>
+<div class="pagehead"><div>
+  <h1>{{ item.Name }}</h1>
+  <p>{{ item.FacilityName if kind == 'equipment' else item.SiteName }}</p>
+</div></div>
+
+<div class="detail-grid">
+  <div class="stack">
+    <section class="panel">
+      <div class="panel-head"><h2>Resource information</h2><span class="badge {{ item.Status }}">{{ item.Status|nice }}</span></div>
+      <dl>
+        <dt>Type</dt><dd>{{ item.Type|nice }}</dd>
+        <dt>Campus</dt><dd>{{ item.SiteName or '—' }}</dd>
+        <dt>Facility</dt><dd>{{ item.FacilityName or '—' }}</dd>
+        <dt>Capabilities</dt><dd>{{ item.Capabilities or '—' }}</dd>
+        <dt>Access requirements</dt><dd>{{ item.UsageRestrictions or '—' }}</dd>
+        <dt>Training</dt><dd>{{ item.QualificationRequirements or '—' }}</dd>
+        <dt>Configuration</dt><dd>{{ item.CurrentConfiguration or '—' }}</dd>
+      </dl>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Schedule and service history</h2></div>
+      <p class="section-copy small">Recorded reservations, maintenance and calibration · UTC</p>
+      {% if events %}
+      <div class="table-scroll"><table>
+        <thead><tr><th scope="col">Event</th><th scope="col">Reserved time</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+        {% for e in events %}
+          <tr><td>{{ e.EventType|nice }}</td>
+            <td>{{ e.ReservedStart[:16] }}<br><span class="muted">to {{ e.ReservedEnd[:16] }}</span></td>
+            <td><span class="badge {{ e.ReservationStatus }}">{{ e.ReservationStatus|nice }}</span></td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}<p class="empty">No matching records.</p>{% endif %}
+    </section>
+  </div>
+
+  <aside class="stack">
+    <section class="panel">
+    {% if kind == 'equipment' %}
+      <div class="panel-head"><h2>Location</h2></div>
+      <p>{{ item.FacilityName or '—' }}</p><p class="muted small">{{ item.SiteName or '' }}</p>
+      {% if item.FacilityId %}<p style="margin-top:10px"><a href="{{ url_for('resource', kind='facility', resource_id=item.FacilityId, directory_kind=directory_kind, **directory_filters) }}">View facility →</a></p>{% endif %}
+    {% else %}
+      <div class="panel-head"><h2>Equipment in this facility</h2></div>
+      {% for eq in related %}
+        <p style="margin:6px 0"><a href="{{ url_for('resource', kind='equipment', resource_id=eq.Id, directory_kind=directory_kind, **directory_filters) }}">{{ eq.Name }}</a></p>
+      {% else %}<p class="muted small">No catalog equipment linked.</p>{% endfor %}
+    {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

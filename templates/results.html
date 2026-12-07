@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}{{ result.name }}{% endblock %}
+
+{% block content %}
+<div class="pagehead"><div>
+  <h1>Results</h1>
+  <p>Explore facility operations, staffing, finance, access and collaboration.</p>
+</div></div>
+
+<section aria-labelledby="totals-heading">
+  <h2 class="totals-heading" id="totals-heading">All records</h2>
+  <div class="tiles">
+    <div class="panel"><p class="muted small">Access requests</p><strong>{{ totals.Requests }}</strong></div>
+    <div class="panel"><p class="muted small">Completed sessions</p><strong>{{ totals.CompletedSessions }}</strong></div>
+    <div class="panel"><p class="muted small">Facility hours logged</p><strong>{{ '%.1f'|format(totals.FacilityHours or 0) }}</strong></div>
+    <div class="panel"><p class="muted small">Net cost allocated</p><strong>${{ '{:,.0f}'.format(totals.NetCost or 0) }}</strong></div>
+  </div>
+</section>
+
+<div class="reports">
+  <nav class="panel report-nav" aria-label="Result selection">
+    <h2>Available results</h2>
+    {% for n, r in results.items() %}
+      <a href="{{ url_for('results', number=n) }}" {% if n == number %}aria-current="page"{% endif %}>Q{{ n }}. {{ r.name }}</a>
+    {% endfor %}
+  </nav>
+
+  <section class="stack"><div class="panel">
+    <div class="panel-head"><h2>{{ result.name }}</h2></div>
+    <p class="section-copy">{{ result.description }}</p>
+
+    {% if months %}
+    <form class="report-toolbar" method="get">
+      <label class="field">Month
+        <select name="month" onchange="this.form.submit()">
+          {% for m in months %}<option {% if m == month %}selected{% endif %}>{{ m }}</option>{% endfor %}
+        </select>
+      </label>
+    </form>
+    {% endif %}
+
+    <p class="inline-note">{{ summary }}</p>
+
+    {% if bars %}
+    <h3 class="chart-title">{{ result.chart }}{% if month %}, {{ month }}{% endif %}</h3>
+    <div class="chart">
+      {% if chart_sides %}
+      <div class="bar-row">
+        <div class="bar-scale"><span>{{ chart_sides[0] }}</span><span>0</span><span>{{ chart_sides[1] }}</span></div>
+      </div>
+      {% endif %}
+      {% for bar in bars %}
+      <div class="bar-row">
+        <span>{{ bar.label }}</span>
+        <span class="bar-track{% if chart_sides %} bar-track-centered{% endif %}" aria-hidden="true">
+          <span class="bar-fill{% if bar.negative %} bar-fill-negative{% endif %}" style="width:{{ bar.width }}%"></span>
+        </span>
+        <span>{{ bar.text }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if rows %}
+    <div class="table-scroll"><table>
+      <thead><tr>{% for heading in result.columns.values() %}<th scope="col">{{ heading }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>{% for column in result.columns %}<td>{{ row[column]|cell(column) }}</td>{% endfor %}</tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="empty">No matching records.</p>{% endif %}
+  </div></section>
+</div>
+{% endblock %}
