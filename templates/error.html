@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Page unavailable{% endblock %}
+
+{% block content %}
+<div class="pagehead"><div><h1>Page unavailable</h1><p>Choose a page from the navigation.</p></div></div>
+<a class="button primary" href="{{ url_for('resources') }}">Resource directory</a>
+{% endblock %}

@@ -1,0 +1,271 @@
+Control Group Consortium - query results and explanations
+Queries: queries.sql (Q1-Q8). Data: create.sql and seed.sql, January-June 2026.
+All data is fictional. Times are UTC.
+
+==============================================================================
+Q1. How many actual usage hours did each facility record per month?
+==============================================================================
+
+UsageMonth  FacilityId  FacilityName                ActualUsageHours
+----------  ----------  --------------------------  ----------------
+2026-01     4           Materials Testing Bay       6.97            
+2026-01     1           Optical Imaging Suite       3.45            
+2026-01     2           Surface Metrology Lab       3.25            
+2026-01     3           Digital Fabrication Studio  2.23            
+2026-02     4           Materials Testing Bay       8.45            
+2026-02     1           Optical Imaging Suite       8.42            
+2026-02     3           Digital Fabrication Studio  6.55            
+2026-02     2           Surface Metrology Lab       5.85            
+2026-03     1           Optical Imaging Suite       7.35            
+2026-03     4           Materials Testing Bay       4.88            
+2026-03     3           Digital Fabrication Studio  3.7             
+2026-03     2           Surface Metrology Lab       2.0             
+2026-04     1           Optical Imaging Suite       11.98           
+2026-04     2           Surface Metrology Lab       8.48            
+2026-04     4           Materials Testing Bay       6.93            
+2026-04     3           Digital Fabrication Studio  4.37            
+2026-05     1           Optical Imaging Suite       18.12           
+2026-05     4           Materials Testing Bay       13.95           
+2026-05     3           Digital Fabrication Studio  3.72            
+2026-05     2           Surface Metrology Lab       3.45            
+2026-06     4           Materials Testing Bay       8.6             
+2026-06     1           Optical Imaging Suite       8.32            
+2026-06     3           Digital Fabrication Studio  7.35            
+2026-06     2           Surface Metrology Lab       1.2
+
+Explanation: Each facility-use log is matched to its reservation and then to
+the facility. A log that crosses a month boundary is divided between the two
+months first. The durations are then added up for each facility and month.
+
+==============================================================================
+Q2. Which instruments had the most planned maintenance/calibration time?
+==============================================================================
+
+EquipmentId  EquipmentName                  ServiceEvents  MaintenanceHours  CalibrationHours  PlannedServiceHours
+-----------  -----------------------------  -------------  ----------------  ----------------  -------------------
+2            Confocal surface microscope    7              12.75             2.5               15.25              
+7            Universal test frame           6              1.0               6.5               7.5                
+5            Polymer filament printer       2              2.5               0.0               2.5                
+3            Stylus profilometer            2              2.0               0.0               2.0                
+1            Digital inspection microscope  1              0.75              0.0               0.75               
+4            Portable optical profilometer  1              0.0               0.75              0.75               
+6            Precision laser cutter         0              0.0               0.0               0.0                
+8            Digital hardness tester        0              0.0               0.0               0.0
+
+Explanation: Reservations for maintenance and calibration events are selected,
+leaving out cancelled and replaced ones. The reserved hours are added up per
+instrument. A left join keeps instruments that had no service, so they appear
+with zero hours.
+
+==============================================================================
+Q3. How long does each institution wait for the first request decision?
+==============================================================================
+
+InstitutionId  InstitutionName              SubmittedRequests  RequestsWithDecision  RequestsWithoutDecision  AvgHoursToFirstDecision
+-------------  ---------------------------  -----------------  --------------------  -----------------------  -----------------------
+4              Westfield University         16                 15                    1                        42.73                  
+3              Meridian Research Institute  31                 30                    1                        37.02                  
+2              Harbor State University      31                 29                    2                        27.56                  
+1              Northbridge University       24                 24                    0                        23.55
+
+Explanation: For each request, the earliest approval, rejection or alternative
+proposal is found. The time from submission to that decision is averaged by
+the requester's institution. Requests without a decision are counted in their
+own column and do not enter the average.
+
+==============================================================================
+Q4. Whose actual and planned work hours differ most?
+==============================================================================
+
+StaffId  StaffName     CompletedAssignments  ComparedAssignments  CompletedWithoutWorkLog  ComparablePlannedHours  ActualWorkHours  ActualMinusPlannedHours
+-------  ------------  --------------------  -------------------  -----------------------  ----------------------  ---------------  -----------------------
+2        Robin Das     12                    12                   0                        23.0                    27.55            4.55                   
+3        Jamie Torres  24                    24                   0                        35.33                   34.12            -1.22                  
+5        Charlie Reed  36                    36                   0                        58.33                   58.68            0.35                   
+1        Alex Bell     26                    26                   0                        49.42                   49.58            0.17                   
+4        Nina Wu       16                    16                   0                        29.25                   29.33            0.08                   
+6        Taylor Green  0                     0                    0
+
+Explanation: The work logs of each completed assignment are added together
+first, so the planned time is counted only once even if the work was logged in
+several parts. Planned and actual hours are then compared per staff member.
+
+==============================================================================
+Q5. What net costs did each funding source cover each month?
+==============================================================================
+
+BillingMonth  FundingSourceId  FundingSourceName                   BaseUSD  AdjustmentsUSD  NetUSD 
+------------  ---------------  ----------------------------------  -------  --------------  -------
+2026-01       6                Technical Services Budget           634.39   0.0             634.39 
+2026-01       1                Equipment Access Grant              472.79   0.0             472.79 
+2026-01       2                Shared Infrastructure Fund          288.92   0.0             288.92 
+2026-01       3                Materials Design Budget             276.78   0.0             276.78 
+2026-01       5                Collaborative Prototyping Fund      222.6    0.0             222.6  
+2026-01       4                Early Career Instrumentation Award  148.22   0.0             148.22 
+2026-02       5                Collaborative Prototyping Fund      807.19   0.0             807.19 
+2026-02       4                Early Career Instrumentation Award  719.02   -2.76           716.26 
+2026-02       6                Technical Services Budget           649.72   0.0             649.72 
+2026-02       3                Materials Design Budget             564.43   -4.14           560.29 
+2026-02       1                Equipment Access Grant              536.87   0.0             536.87 
+2026-02       2                Shared Infrastructure Fund          481.88   0.0             481.88 
+2026-03       5                Collaborative Prototyping Fund      538.19   1.02            539.21 
+2026-03       4                Early Career Instrumentation Award  505.97   0.0             505.97 
+2026-03       6                Technical Services Budget           360.44   2.4             362.84 
+2026-03       3                Materials Design Budget             339.7    0.0             339.7  
+2026-03       1                Equipment Access Grant              300.14   0.0             300.14 
+2026-03       2                Shared Infrastructure Fund          239.96   -1.11           238.85 
+2026-04       4                Early Career Instrumentation Award  833.03   0.0             833.03 
+2026-04       3                Materials Design Budget             762.9    0.0             762.9  
+2026-04       6                Technical Services Budget           717.87   0.0             717.87 
+2026-04       1                Equipment Access Grant              693.69   -3.9            689.79 
+2026-04       2                Shared Infrastructure Fund          481.12   -2.6            478.52 
+2026-04       5                Collaborative Prototyping Fund      403.78   0.0             403.78 
+2026-05       1                Equipment Access Grant              1085.33  0.0             1085.33
+2026-05       6                Technical Services Budget           1066.57  0.0             1066.57
+2026-05       4                Early Career Instrumentation Award  742.83   3.9             746.73 
+2026-05       3                Materials Design Budget             726.59   -38.71          687.88 
+2026-05       5                Collaborative Prototyping Fund      588.02   0.0             588.02 
+2026-05       2                Shared Infrastructure Fund          559.04   -21.98          537.06 
+2026-06       2                Shared Infrastructure Fund          613.81   -3.19           610.62 
+2026-06       3                Materials Design Budget             537.66   -1.91           535.75 
+2026-06       1                Equipment Access Grant              495.22   0.0             495.22 
+2026-06       6                Technical Services Budget           486.4    -2.56           483.84 
+2026-06       5                Collaborative Prototyping Fund      448.11   -0.91           447.2  
+2026-06       4                Early Career Instrumentation Award  416.68   6.3             422.98
+
+Explanation: Two kinds of amounts are stacked into one list: the shares of
+finalized charges, placed in the month of the charge, and the shares of later
+adjustments, placed in the month they were authorized. The list is added up by
+month and funding source.
+
+==============================================================================
+Q6. Which actual uses had base costs shared by experiments or payers?
+==============================================================================
+
+UsageId  ActualStart          UsageType  ResourceOrWorker               CostBearingExperiments  Payers  UsageBaseTotalUSD  ChargeId  ExperimentId  ExperimentName              ResponsiblePartyId  PayerType    PayerName                    ChargeUSD
+-------  -------------------  ---------  -----------------------------  ----------------------  ------  -----------------  --------  ------------  --------------------------  ------------------  -----------  ---------------------------  ---------
+6        2026-01-06 11:32:00  equipment  Digital hardness tester        2                       2       39.2               7         8             Coating wear                2                   institution  Harbor State University      25.48    
+6        2026-01-06 11:32:00  equipment  Digital hardness tester        2                       2       39.2               8         11            Joint loading               9                   researcher   Avery Chen                   13.72    
+28       2026-01-14 15:35:00  equipment  Universal test frame           2                       2       45.5               31        2             Prototype strength          3                   institution  Meridian Research Institute  29.57    
+28       2026-01-14 15:35:00  equipment  Universal test frame           2                       2       45.5               32        6             Panel loading               6                   department   Applied Physics              15.93    
+48       2026-02-03 13:24:00  equipment  Digital inspection microscope  2                       2       68.8               51        10            Reference optical checks    3                   institution  Meridian Research Institute  44.72    
+48       2026-02-03 13:24:00  equipment  Digital inspection microscope  2                       2       68.8               52        12            Joint inspection            11                  researcher   Ellis Nguyen                 24.08    
+70       2026-02-11 13:17:00  equipment  Portable optical profilometer  2                       2       39.0               75        4             Surface profile comparison  1                   institution  Northbridge University       25.35    
+70       2026-02-11 13:17:00  equipment  Portable optical profilometer  2                       2       39.0               76        3             Optical inspection          5                   department   Materials Science            13.65    
+99       2026-03-03 17:30:00  equipment  Confocal surface microscope    2                       2       35.2               105       12            Joint inspection            4                   institution  Westfield University         22.88    
+99       2026-03-03 17:30:00  equipment  Confocal surface microscope    2                       2       35.2               106       3             Optical inspection          9                   researcher   Avery Chen                   12.32    
+121      2026-03-11 12:05:00  equipment  Universal test frame           2                       2       45.5               129       6             Panel loading               3                   institution  Meridian Research Institute  29.57    
+121      2026-03-11 12:05:00  equipment  Universal test frame           2                       2       45.5               130       5             Panel fabrication           6                   department   Applied Physics              15.93    
+138      2026-04-03 10:27:00  equipment  Universal test frame           2                       2       96.6               145       2             Prototype strength          3                   institution  Meridian Research Institute  62.79    
+138      2026-04-03 10:27:00  equipment  Universal test frame           2                       2       96.6               146       6             Panel loading               11                  researcher   Ellis Nguyen                 33.81    
+160      2026-04-13 10:27:00  equipment  Digital hardness tester        2                       2       35.2               169       8             Coating wear                2                   institution  Harbor State University      22.88    
+160      2026-04-13 10:27:00  equipment  Digital hardness tester        2                       2       35.2               170       7             Coating thickness           6                   department   Applied Physics              12.32    
+196      2026-05-05 13:15:00  equipment  Portable optical profilometer  2                       2       95.0               206       4             Surface profile comparison  1                   institution  Northbridge University       61.75    
+196      2026-05-05 13:15:00  equipment  Portable optical profilometer  2                       2       95.0               207       9             Reference profile checks    9                   researcher   Avery Chen                   33.25    
+218      2026-05-13 14:50:00  equipment  Digital inspection microscope  2                       2       107.73             230       10            Reference optical checks    3                   institution  Meridian Research Institute  70.02    
+218      2026-05-13 14:50:00  equipment  Digital inspection microscope  2                       2       107.73             231       12            Joint inspection            6                   department   Applied Physics              37.71    
+260      2026-06-03 14:47:00  equipment  Universal test frame           2                       2       49.0               274       6             Panel loading               3                   institution  Meridian Research Institute  31.85    
+260      2026-06-03 14:47:00  equipment  Universal test frame           2                       2       49.0               275       5             Panel fabrication           6                   department   Applied Physics              17.15    
+282      2026-06-11 13:20:00  equipment  Confocal surface microscope    2                       2       36.0               298       12            Joint inspection            4                   institution  Westfield University         23.4     
+282      2026-06-11 13:20:00  equipment  Confocal surface microscope    2                       2       36.0               299       3             Optical inspection          8                   department   Environmental Science        12.6
+
+Explanation: Finalized charges are grouped by usage record to find uses that
+were billed to more than one experiment or payer. The charges of those uses
+are then listed with the names of the resource, the experiment and the payer.
+The payer can be a researcher, an institution or a department.
+
+==============================================================================
+Q7. Which facilities or instruments had the highest monthly denial rates?
+==============================================================================
+
+AccessMonth  ResourceType  ResourceId  ResourceName                   Attempts  Denied  DenialPct
+-----------  ------------  ----------  -----------------------------  --------  ------  ---------
+2026-01      equipment     3           Stylus profilometer            2         1       50.0     
+2026-01      equipment     2           Confocal surface microscope    3         1       33.33    
+2026-01      equipment     4           Portable optical profilometer  3         1       33.33    
+2026-01      facility      4           Materials Testing Bay          10        0       0.0      
+2026-01      facility      2           Surface Metrology Lab          6         0       0.0      
+2026-01      equipment     7           Universal test frame           4         0       0.0      
+2026-01      facility      1           Optical Imaging Suite          4         0       0.0      
+2026-01      facility      3           Digital Fabrication Studio     4         0       0.0      
+2026-01      equipment     5           Polymer filament printer       2         0       0.0      
+2026-01      equipment     8           Digital hardness tester        2         0       0.0      
+2026-02      equipment     2           Confocal surface microscope    3         1       33.33    
+2026-02      equipment     4           Portable optical profilometer  3         1       33.33    
+2026-02      equipment     6           Precision laser cutter         4         1       25.0     
+2026-02      equipment     5           Polymer filament printer       5         1       20.0     
+2026-02      facility      1           Optical Imaging Suite          9         1       11.11    
+2026-02      facility      4           Materials Testing Bay          10        0       0.0      
+2026-02      facility      3           Digital Fabrication Studio     8         0       0.0      
+2026-02      facility      2           Surface Metrology Lab          6         0       0.0      
+2026-02      equipment     8           Digital hardness tester        3         0       0.0      
+2026-02      equipment     1           Digital inspection microscope  2         0       0.0      
+2026-02      equipment     7           Universal test frame           2         0       0.0      
+2026-02      equipment     3           Stylus profilometer            1         0       0.0      
+2026-03      equipment     2           Confocal surface microscope    7         3       42.86    
+2026-03      facility      1           Optical Imaging Suite          8         0       0.0      
+2026-03      facility      4           Materials Testing Bay          7         0       0.0      
+2026-03      facility      2           Surface Metrology Lab          4         0       0.0      
+2026-03      facility      3           Digital Fabrication Studio     4         0       0.0      
+2026-03      equipment     1           Digital inspection microscope  2         0       0.0      
+2026-03      equipment     4           Portable optical profilometer  2         0       0.0      
+2026-03      equipment     5           Polymer filament printer       2         0       0.0      
+2026-03      equipment     8           Digital hardness tester        2         0       0.0      
+2026-03      equipment     7           Universal test frame           1         0       0.0      
+2026-04      equipment     2           Confocal surface microscope    8         3       37.5     
+2026-04      facility      1           Optical Imaging Suite          13        1       7.69     
+2026-04      facility      2           Surface Metrology Lab          10        0       0.0      
+2026-04      facility      4           Materials Testing Bay          10        0       0.0      
+2026-04      facility      3           Digital Fabrication Studio     4         0       0.0      
+2026-04      equipment     4           Portable optical profilometer  3         0       0.0      
+2026-04      equipment     7           Universal test frame           3         0       0.0      
+2026-04      equipment     1           Digital inspection microscope  2         0       0.0      
+2026-04      equipment     3           Stylus profilometer            2         0       0.0      
+2026-04      equipment     5           Polymer filament printer       2         0       0.0      
+2026-04      equipment     8           Digital hardness tester        2         0       0.0      
+2026-05      equipment     6           Precision laser cutter         1         1       100.0    
+2026-05      equipment     1           Digital inspection microscope  3         1       33.33    
+2026-05      equipment     5           Polymer filament printer       3         1       33.33    
+2026-05      equipment     2           Confocal surface microscope    4         1       25.0     
+2026-05      equipment     8           Digital hardness tester        4         1       25.0     
+2026-05      equipment     7           Universal test frame           6         1       16.67    
+2026-05      facility      1           Optical Imaging Suite          18        0       0.0      
+2026-05      facility      4           Materials Testing Bay          14        0       0.0      
+2026-05      equipment     4           Portable optical profilometer  4         0       0.0      
+2026-05      facility      2           Surface Metrology Lab          4         0       0.0      
+2026-05      facility      3           Digital Fabrication Studio     4         0       0.0      
+2026-05      equipment     3           Stylus profilometer            2         0       0.0      
+2026-06      equipment     2           Confocal surface microscope    3         1       33.33    
+2026-06      equipment     8           Digital hardness tester        3         1       33.33    
+2026-06      facility      1           Optical Imaging Suite          13        1       7.69     
+2026-06      facility      3           Digital Fabrication Studio     8         0       0.0      
+2026-06      facility      4           Materials Testing Bay          8         0       0.0      
+2026-06      equipment     4           Portable optical profilometer  3         0       0.0      
+2026-06      equipment     5           Polymer filament printer       3         0       0.0      
+2026-06      equipment     7           Universal test frame           3         0       0.0      
+2026-06      facility      2           Surface Metrology Lab          2         0       0.0      
+2026-06      equipment     1           Digital inspection microscope  1         0       0.0      
+2026-06      equipment     3           Stylus profilometer            1         0       0.0      
+2026-06      equipment     6           Precision laser cutter         1         0       0.0
+
+Explanation: Access attempts on facilities and on equipment are combined into
+one list. For each resource and month, the query counts all attempts and the
+denied ones, and divides the two to get the denial rate.
+
+==============================================================================
+Q8. Which projects have the most cross-institution experiments?
+==============================================================================
+
+ProjectId  ProjectName                      TotalExperiments  CrossInstitutionExperiments  CrossInstitutionPct
+---------  -------------------------------  ----------------  ---------------------------  -------------------
+1          Recycled Polymer Prototypes      2                 2                            100.0              
+2          Optical Surface Mapping          2                 2                            100.0              
+3          Lightweight Panel Design         2                 2                            100.0              
+6          Prototype Joint Testing          2                 1                            50.0               
+4          Coating Reliability              2                 0                            0.0                
+5          Dimensional Reference Standards  2                 0                            0.0
+
+Explanation: For each experiment, the query counts how many different
+institutions its researchers come from. It then counts, for each project, the
+experiments with more than one institution and their share of all the
+project's experiments.

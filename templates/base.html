@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Resource directory{% endblock %} | Control Group Consortium</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="{{ url_for('resources') }}"><span class="mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>Control Group Consortium</a>
+  </div>
+</header>
+<nav class="nav" aria-label="Main navigation">
+  <div class="wrap">
+    <a href="{{ url_for('resources') }}" {% if request.endpoint in ('resources', 'resource') %}aria-current="page"{% endif %}>Resources</a>
+    <a href="{{ url_for('results') }}" {% if request.endpoint == 'results' %}aria-current="page"{% endif %}>Results</a>
+  </div>
+</nav>
+<main class="wrap" id="main" tabindex="-1">
+  {% block content %}{% endblock %}
+</main>
+<footer><div class="wrap">All people, institutions and costs are fictional. Times are UTC.</div></footer>
+</body>
+</html>

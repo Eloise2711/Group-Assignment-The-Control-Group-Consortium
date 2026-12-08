@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero">
+  <div class="pagehead"><div>
+    <h1>Resource directory</h1>
+    <p>Find shared equipment and lab spaces, and review their access requirements and schedules.</p>
+  </div></div>
+  <form class="search" id="resource-search" method="get" action="{{ url_for('resources') }}">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <label class="sr-only" for="search">Search resources</label>
+    <input id="search" type="search" name="q" value="{{ filters.q }}" placeholder="Search by equipment, facility, or capability">
+    <button class="button primary">Search</button>
+  </form>
+</section>
+
+{# The filters belong to the search form above and submit it when changed. #}
+<div class="columns">
+  <aside class="panel filters" aria-label="Resource filters">
+    <div class="panel-head"><h2>Filters</h2><a class="link-button small" href="{{ url_for('resources', kind=kind) }}">Reset</a></div>
+    <label class="field">Resource type
+      <select name="type" form="resource-search" onchange="this.form.submit()">
+        <option value="">All types</option>
+        {% for t in types %}<option value="{{ t }}" {% if t == filters.type %}selected{% endif %}>{{ t|nice }}</option>{% endfor %}
+      </select>
+    </label>
+    {% if kind == 'equipment' %}
+    <label class="field">Facility
+      <select name="facility" form="resource-search" onchange="this.form.submit()">
+        <option value="">All facilities</option>
+        {% for f in facilities %}<option value="{{ f.FacilityId }}" {% if f.FacilityId|string == filters.facility %}selected{% endif %}>{{ f.FacilityName }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endif %}
+  </aside>
+
+  <section aria-label="Results">
+    <div class="results-top">
+      <div class="segment" aria-label="Resource kind">
+        <a href="{{ url_for('resources', kind='equipment', q=filters.q) }}" {% if kind == 'equipment' %}aria-current="true"{% endif %}>Equipment</a>
+        <a href="{{ url_for('resources', kind='facility', q=filters.q) }}" {% if kind == 'facility' %}aria-current="true"{% endif %}>Facilities</a>
+      </div>
+      <label class="small">Sort
+        <select name="sort" form="resource-search" onchange="this.form.submit()">
+          <option value="featured">Featured</option>
+          <option value="name" {% if filters.sort == 'name' %}selected{% endif %}>Name A–Z</option>
+        </select>
+      </label>
+    </div>
+
+    <p class="small muted" role="status" style="margin:0 0 10px">{{ total }} {{ kind }} record{{ '' if total == 1 else 's' }}</p>
+    {% if items %}
+    <div class="cards">
+      {% for item in items %}
+      <article class="card resource">
+        <div class="resource-head"><span class="resource-type">{{ item.Type|nice }}</span><span class="badge {{ item.Status }}">{{ item.Status|nice }}</span></div>
+        <div class="resource-body"><h3>{{ item.Name }}</h3><p class="small muted">{{ item.FacilityName if kind == 'equipment' else item.SiteName }}</p></div>
+        <div class="resource-foot"><a href="{{ url_for('resource', kind=kind, resource_id=item.Id, **directory_filters) }}" aria-label="View {{ item.Name }}">View details <span aria-hidden="true">→</span></a></div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="panel empty">No resources match these filters.</div>
+    {% endif %}
+
+    {% if last_page > 1 %}
+    <div class="pager">
+      <span class="small muted">Page {{ page }} of {{ last_page }}</span>
+      <div class="actions">
+        <button class="button" form="resource-search" name="page" value="{{ page - 1 }}" {% if page == 1 %}disabled{% endif %}>Previous</button>
+        <button class="button" form="resource-search" name="page" value="{{ page + 1 }}" {% if page == last_page %}disabled{% endif %}>Next</button>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
