@@ -20,28 +20,7 @@ Check the SQLite version used by Python with:
 python3 -c "import sqlite3; print(sqlite3.sqlite_version)"
 ```
 
-## Run locally
 
-Open a terminal in the project directory. Running `ls` should show `app.py`,
-`requirements.txt`, `queries.sql`, `consortium.db`, `templates/` and `static/`.
-
-On macOS or Linux:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m flask --app app run --host=127.0.0.1 --port=8080
-```
-
-On Windows, create the environment with `python -m venv .venv` and activate it
-with `.venv\Scripts\activate.bat` in Command Prompt. Then run the installation
-and Flask commands above.
-
-Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Keep the terminal running
-while using the website. Press `Ctrl+C` to stop the server. On later runs,
-activate the environment and start Flask again; dependency installation is only
-needed initially or after requirements change.
 
 ## Run in Ed Workspace
 
@@ -52,10 +31,7 @@ needed initially or after requirements change.
 3. Create an environment, install dependencies and start Flask:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m flask --app app run --host=0.0.0.0 --port=8080
+python3 -m flask --app app run --host=0.0.0.0 --port=8080
 ```
 
 4. Open the workspace's web preview using the globe icon. If prompted for a
